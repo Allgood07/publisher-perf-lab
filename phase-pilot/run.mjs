@@ -10,11 +10,13 @@ import { gzipSync } from 'node:zlib';
 import { analyze } from './report.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const dir = process.argv[2];
-assert(process.argv.length === 3 && /^[a-z0-9][a-z0-9-]*$/.test(dir ?? ''), 'Usage: node phase-pilot/run.mjs <new-output-dir>');
+const [context, imageRef, dir] = process.argv.slice(2);
+assert(process.argv.length === 5 && /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(context ?? '') && /^[a-z0-9][a-z0-9-]*$/.test(dir ?? ''),
+  'Usage: node phase-pilot/run.mjs <local-docker-context> <image:tag-or-digest> <new-output-dir>');
+const explicitImage = /@sha256:[a-f0-9]{64}$/.test(imageRef) || /:[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(imageRef.split('/').at(-1));
+assert(explicitImage && !/:latest(?:@|$)/i.test(imageRef) && !imageRef.startsWith('-'), 'Select a local image by explicit tag or digest, not latest');
 const out = join(root, dir);
-const context = 'desktop-linux';
-const image = 'sha256:71168f5609d77d174c09ede2d9372b4c21f4df28409495b590eb65ae5f307f64';
+let image;
 const abort = new AbortController();
 const stop = () => abort.abort(new Error('Interrupted'));
 process.on('SIGINT', stop);
@@ -99,12 +101,15 @@ try {
   const publisher = await git('-C', 'publisher', 'rev-parse', 'HEAD');
   assert.equal(publisher, await git('rev-parse', 'HEAD:publisher'));
   assert.equal(await git('-C', 'publisher', 'status', '--porcelain', '--untracked-files=all'), '', 'Publisher is not clean');
-  const imageInfo = await docker(['image', 'inspect', '--format', '{{.Id}} {{.Os}}/{{.Architecture}}', image]);
+  const imageInfo = await docker(['image', 'inspect', '--format', '{{.Id}} {{.Os}}/{{.Architecture}}', imageRef]);
+  // Use one immutable local image for both trials even if the input tag changes.
+  [image] = imageInfo.split(' ');
+  assert.match(image, /^sha256:[a-f0-9]{64}$/);
   const versions = await docker(['run', '--rm', '--pull', 'never', '--network', 'none', ...flags('1'), '--entrypoint', '/bin/sh', image, '-c', 'node --version && k6 version']);
   const files = Object.fromEntries(await Promise.all(['run.mjs', 'measure.js', 'capture.awk', 'report.mjs'].map(async name => [name,
     createHash('sha256').update(await readFile(join(root, 'phase-pilot', name))).digest('hex')])));
   await mkdir(out, { mode: 0o700 });
-  await json('plan.json', { stand, publisher, order, files, image: imageInfo, versions,
+  await json('plan.json', { stand, publisher, order, files, imageRef, image: imageInfo, versions,
     docker: await docker(['version', '--format', '{{.Server.Version}}']), context, execution: 'localhost-only, no published ports',
     cpu: { publisher: 1, k6: 2 }, memoryMiBEach: 384, pidsEach: 128, plannedPerSec: 600, warmupSeconds: 5,
     readerSeconds: 48, writerOffsetMsFromReader: 15100, writerSpacingMs: 3500 });
