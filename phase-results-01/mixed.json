@@ -1,0 +1,16 @@
+{
+  "beginUtc": "2026-12-13T13:58:53.543Z",
+  "endUtc": "2026-12-13T13:59:47.518Z",
+  "k6Exit": 0,
+  "mode": "mixed",
+  "rate": 600,
+  "durationSeconds": 48,
+  "planned": 28800,
+  "readerIterations": 28801,
+  "started": 28800,
+  "completed": 28800,
+  "dropped": 0,
+  "guarded": 1,
+  "readP95": 0.6309621999999999,
+  "readP99": 2.38121092
+}
