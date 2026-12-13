@@ -1,0 +1,30 @@
+{
+  "stand": "ba2a22e157d30cb857e7a2cc0c19a8acaf82b64a",
+  "publisher": "ec1b5ce9fc45d7b2d33957957953f10a83c390a4",
+  "order": [
+    "mixed",
+    "control"
+  ],
+  "files": {
+    "run.mjs": "738f16d4fe885c2459f42c3cdafeb5fd94190b19d45443959b055beb27f02d0c",
+    "measure.js": "d965ea23c56192396d295a19ecf3c9bb17613e83a69462e5f8266a678f6d7eaa",
+    "capture.awk": "88b8ff0975f25eb14453425cc816ba8e178d86afd329c7ac5f3b411e1bcbe5ef",
+    "report.mjs": "6602ba557326ef1e8643895dfbc14bbdf05cca80d8b3659fabf09d9885e8bded"
+  },
+  "image": "sha256:71168f5609d77d174c09ede2d9372b4c21f4df28409495b590eb65ae5f307f64 linux/arm64",
+  "versions": "v22.22.0\nk6 v1.0.0 (commit/41b4984b75-dirty, go1.24.2, linux/arm64)",
+  "docker": "24.0.5",
+  "context": "desktop-linux",
+  "execution": "localhost-only, no published ports",
+  "cpu": {
+    "publisher": 1,
+    "k6": 2
+  },
+  "memoryMiBEach": 384,
+  "pidsEach": 128,
+  "plannedPerSec": 600,
+  "warmupSeconds": 5,
+  "readerSeconds": 48,
+  "writerOffsetMsFromReader": 15100,
+  "writerSpacingMs": 3500
+}
